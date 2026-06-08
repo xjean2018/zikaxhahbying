@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+<title>梦角字卡传讯 · 灵犀回廊</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "仿宋", "FangSong", "华文仿宋", "STFangsong", system-ui, serif;
+    transition: all 0.2s ease;
+}
+
+:root {
+    --mint-main: #a7e9d3;
+    --mint-dark: #72d1b3;
+    --mint-light: #e6f9f3;
+    --text-dark: #1e2a25;
+    --text-soft: #6b8b7e;
+    --white: #ffffff;
+    --bg-body: #f0f7f4;
+    --chat-bg: #fafefc;
+    --border-color: #d9eee6;
+    --radius-base: 14px;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.dark {
+    --mint-main: #2b7c69;
+    --mint-dark: #389981;
+    --mint-light: #1f3a33;
+    --text-dark: #eef4f1;
+    --text-soft: #98b7ad;
+    --white: #232d2a;
+    --bg-body: #1a2421;
+    --chat-bg: #1a2421;
+    --border-color: #2f4d44;
+}
+.style-pink {
+    --mint-main: #f5cbdf;
+    --mint-dark: #f0aac8;
+    --mint-light: #fff4f9;
+    --border-color: #ffe3ef;
+}
+.style-purple {
+    --mint-main: #cdbbf0;
+    --mint-dark: #b194e0;
+    --mint-light: #f5f0ff;
+    --border-color: #ece3ff;
+}
+.style-round { --radius-base: 28px; }
+.style-square { --radius-base: 6px; }
+
+body {
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background: var(--bg-body);
+    font-size: 14px;
+}
+
+.sidebar-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 98;
+}
+.sidebar-mask.active { display: block; }
+
+.chat-list {
+    width: 260px;
+    background: var(--white);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    z-index: 99;
+    box-shadow: var(--shadow);
+    border-radius: 0 var(--radius-base) var(--radius-base) 0;
+    transition: transform 0.25s ease;
+}
+@media (max-width: 768px) {
+    .chat-list {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        transform: translateX(-100%);
+        border-radius: 0;
+    }
+    .chat-list.open { transform: translateX(0); }
+}
+
+.list-head {
+    padding: 16px;
+    background: var(--mint-dark);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: var(--radius-base) var(--radius-base) 0 0;
+    letter-spacing: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.list-head span { flex: 1; }
+
+.list-item {
+    padding: 8px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+    margin: 4px 8px;
+    border-radius: var(--radius-base);
+    position: relative;
+}
+.list-item:hover, .list-item.active {
+    background: var(--mint-light);
+}
+.list-item .delete-friend {
+    margin-left: auto;
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+    color: #ee7777;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.list-item .delete-friend:hover {
+    background: rgba(238, 119, 119, 0.2);
+}
+
+.list-ava {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--mint-main);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+.list-info { flex: 1; }
+.list-name { font-size: 14px; font-weight: 500; color: var(--text-dark); }
+.list-desc { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+
+.list-add {
+    margin: 16px auto;
+    padding: 8px 12px;
+    background: var(--mint-dark);
+    color: white;
+    border: none;
+    border-radius: var(--radius-base);
+    cursor: pointer;
+    width: calc(100% - 24px);
+    font-size: 13px;
+}
+
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-body);
+}
+.chat-top {
+    height: 54px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    margin: 8px;
+    border-radius: var(--radius-base);
+    box-shadow: var(--shadow);
+}
+.menu-btn {
+    display: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--mint-light);
+    cursor: pointer;
+    font-size: 18px;
+}
+@media (max-width: 768px) { .menu-btn { display: block; } }
+.top-ava {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--mint-main);
+    cursor: pointer;
+    background-size: cover;
+    background-position: center;
+}
+.top-name { flex: 1; font-size: 16px; font-weight: 500; color: var(--text-dark); }
+.set-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--mint-dark);
+    border-radius: var(--radius-base);
+    background: transparent;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-dark);
+}
+.top-set-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--mint-light);
+    font-size: 18px;
+    cursor: pointer;
+}
+.chat-content {
+    flex: 1;
+    padding: 12px;
+    margin: 0 8px;
+    border-radius: var(--radius-base);
+    overflow-y: auto;
+    background: var(--chat-bg);
+    box-shadow: var(--shadow);
+}
+.chat-date-bar { text-align: center; margin: 16px 0; }
+.chat-date-bar span {
+    background: rgba(0,0,0,0.05);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-soft);
+}
+.chat-pat { text-align: center; margin: 12px 0; font-size: 12px; color: var(--text-soft); font-style: italic; }
+.msg { margin: 10px 0; display: flex; flex-direction: column; }
+.msg-left { align-items: flex-start; }
+.msg-right { align-items: flex-end; }
+.msg-box { display: flex; align-items: flex-start; gap: 8px; }
+.msg-ava {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--mint-main);
+    background-size: cover;
+    background-position: center;
+}
+.bubble {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: var(--radius-base);
+    font-size: 13px;
+    line-height: 1.45;
+    word-break: break-word;
+}
+.msg-left .bubble {
+    background: var(--white);
+    border-top-left-radius: 4px;
+    color: var(--text-dark);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+.msg-right .bubble {
+    background: var(--mint-main);
+    border-top-right-radius: 4px;
+    color: #1e4a3e;
+}
+.bubble img { max-width: 120px; max-height: 120px; border-radius: 12px; vertical-align: middle; }
+.msg-time { font-size: 10px; color: var(--text-soft); margin-top: 4px; }
+.msg-left .msg-time { margin-left: 40px; }
+.msg-right .msg-time { margin-right: 8px; }
+
+.chat-bottom {
+    padding: 10px 12px;
+    background: var(--white);
+    border-top: 1px solid var(--border-color);
+    margin: 8px;
+    border-radius: var(--radius-base);
+    box-shadow: var(--shadow);
+}
+.input-box { display: flex; gap: 8px; align-items: center; }
+#msgInput {
+    flex: 1;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 40px;
+    padding: 0 16px;
+    background: var(--white);
+    font-size: 14px;
+    outline: none;
+    color: var(--text-dark);
+}
+#sendBtn {
+    height: 40px;
+    padding: 0 20px;
+    background: var(--mint-dark);
+    border: none;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pop-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+.pop-box {
+    width: 90%;
+    max-width: 380px;
+    max-height: 85vh;
+    background: var(--white);
+    padding: 20px;
+    border-radius: var(--radius-base);
+    color: var(--text-dark);
+    overflow-y: auto;
+    box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+}
+.pop-box h3 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+.pop-item { margin: 12px 0; }
+.pop-item label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-soft); }
+.pop-item input, .pop-item textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-base);
+    background: var(--white);
+    color: var(--text-dark);
+    font-size: 13px;
+}
+.pop-item textarea { min-height: 80px; resize: vertical; }
+.pop-btns { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.pop-btns button { padding: 8px 14px; border: none; border-radius: var(--radius-base); cursor: pointer; font-size: 13px; }
+.save { background: var(--mint-dark); color: white; }
+.cancel { background: var(--mint-light); color: var(--text-dark); }
+.danger { background: #ee7777; color: white; }
+
+.settings-group {
+    margin-bottom: 20px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-base);
+    padding: 12px;
+}
+.settings-group h4 {
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--mint-dark);
+    border-left: 3px solid var(--mint-dark);
+    padding-left: 8px;
+}
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 12px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.setting-row label { font-size: 13px; }
+.slider-value { min-width: 55px; text-align: right; font-size: 13px; color: var(--mint-dark); }
+input[type="range"] {
+    flex: 1;
+    height: 4px;
+    -webkit-appearance: none;
+    background: var(--border-color);
+    border-radius: 2px;
+}
+input[type="range"]:focus { outline: none; }
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--mint-dark);
+    cursor: pointer;
+}
+
+/* 字卡列表项：文字左，按钮/勾选框右 */
+.check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px;
+    border-bottom: 1px solid var(--border-color);
+}
+.check-item .card-text { flex: 1; text-align: left; }
+.check-item .card-action { flex-shrink: 0; }
+
+.emo-preview { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.emo-preview img { width: 50px; height: 50px; object-fit: cover; border-radius: 12px; cursor: pointer; }
+.emo-check-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.inner-btn-group { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 6px; }
+.inner-btn-group button {
+    padding: 6px 12px;
+    background: var(--mint-light);
+    border: none;
+    border-radius: 30px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-dark);
+}
+.file-hidden { display: none; }
+
+.collapsible {
+    margin-bottom: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-base);
+    overflow: hidden;
+}
+.collapsible-header {
+    background: var(--mint-light);
+    padding: 10px 12px;
+    cursor: pointer;
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+}
+.collapsible-header .arrow {
+    transition: transform 0.2s;
+}
+.collapsible-content {
+    padding: 12px;
+    display: none;
+    border-top: 1px solid var(--border-color);
+}
+.collapsible-content.open { display: block; }
+
+/* 搜索框样式 */
+.search-box {
+    width: 100%;
+    padding: 6px 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    background: var(--white);
+    font-size: 12px;
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar-mask" id="sideMask"></div>
+<div class="chat-list" id="sideBar">
+    <div class="list-head"><span>🌙 梦角好友</span></div>
+    <button class="list-add" id="addFriend">+ 新增梦角联系人</button>
+</div>
+
+<div class="chat-main">
+    <div class="chat-top">
+        <button class="menu-btn" id="openSideBtn">☰</button>
+        <div class="top-ava" id="setAvatarBtn"></div>
+        <div class="top-name" id="chatTitle">专属梦角</div>
+        <button class="set-btn" id="openSet">✨ 资料</button>
+        <button class="top-set-icon" id="openMainMenu">⚙️</button>
+    </div>
+    <div class="chat-content" id="chatWrap"></div>
+    <div class="chat-bottom">
+        <div class="input-box">
+            <input type="text" id="msgInput" placeholder="写下心意，字卡传讯...">
+            <button id="sendBtn">发送</button>
+        </div>
+    </div>
+</div>
+
+<!-- 主菜单弹窗 -->
+<div class="pop-mask" id="mainMenuMask">
+    <div class="pop-box">
+        <h3>✨ 灵犀菜单</h3>
+        <div class="settings-group">
+            <h4>📨 回复设置</h4>
+            <div class="setting-row">
+                <label>🔘 主动发消息</label>
+                <label><input type="checkbox" id="activeSendToggle" style="width:18px;height:18px;"></label>
+            </div>
+            <div class="setting-row">
+                <label>⏱️ 主动间隔(分钟)</label>
+                <input type="number" id="activeIntervalMin" value="2" min="0.5" step="0.5" style="width:80px;">
+            </div>
+            <div class="setting-row">
+                <label>⏳ 回复最大延迟(秒)</label>
+                <input type="range" id="replyDelaySlider" min="1" max="300" step="1" value="2" style="flex:2">
+                <span id="delayValue" class="slider-value">2 秒</span>
+            </div>
+            <div class="setting-row" style="font-size:12px; color:var(--text-soft);">
+                💡 实际回复延迟 = 1秒 ~ 设定最大秒数 随机（最大5分钟）
+            </div>
+        </div>
+        <div class="settings-group">
+            <h4>🎨 美化</h4>
+            <div class="inner-btn-group" style="justify-content: flex-start;">
+                <button id="changeBg">切换背景</button>
+                <button id="uploadBgImg">上传背景</button>
+                <button id="toggleDark">深色/浅色</button>
+                <button id="openStyleSet">界面美化</button>
+            </div>
+        </div>
+        <div class="settings-group">
+            <h4>📁 数据管理</h4>
+            <div class="inner-btn-group" style="justify-content: flex-start;">
+                <button id="exportChat">导出记录</button>
+                <button id="importChat">导入记录</button>
+            </div>
+        </div>
+        <div class="collapsible" id="contentManageCollapse">
+            <div class="collapsible-header">
+                <span>📦 内容管理</span>
+                <span class="arrow">▼</span>
+            </div>
+            <div class="collapsible-content">
+                <div class="inner-btn-group">
+                    <button id="addNewCard">📝 添加单条内容</button>
+                    <button id="batchCard">📚 批量导入字卡(TXT)</button>
+                    <button id="batchCardJson">📁 批量导入字卡(JSON)</button>
+                    <button id="batchDelCard">🗑️ 多选删除字卡</button>
+                    <button id="batchUpEmo">🖼️ 批量上传表情</button>
+                    <button id="batchDelEmo">❌ 多选删除表情</button>
+                    <button id="openCardLib">📦 资源库管理(含分组)</button>
+                </div>
+            </div>
+        </div>
+        <div class="pop-btns"><button class="cancel" id="closeMainMenu">关闭</button></div>
+    </div>
+</div>
+
+<div class="pop-mask" id="styleSetMask"><div class="pop-box"><h3>🎨 界面美化</h3><div class="inner-btn-group"><button id="styleDefault">薄荷青</button><button id="stylePink">柔粉雾</button><button id="stylePurple">浅梦紫</button><button id="styleNormal">标准圆角</button><button id="styleRound">大圆角</button><button id="styleSquare">直角</button></div><div class="pop-item"><label>✨ 自定义CSS</label><textarea id="customCssCode" placeholder="body{ background: #fff; }"></textarea></div><div class="pop-btns"><button class="cancel" id="resetCustomCss">重置</button><button class="save" id="applyCustomCss">应用</button><button class="cancel" id="closeStyleSet">关闭</button></div></div></div>
+
+<div class="pop-mask" id="batchCardMask"><div class="pop-box"><h3>📖 批量导入字卡 (TXT)</h3><div class="pop-item"><label>一行一条</label><textarea id="batchText" rows="4" placeholder="万事皆如愿&#10;星河滚烫"></textarea></div><div class="pop-item"><label>📂 TXT文件</label><input type="file" id="txtFileUp" accept=".txt" class="file-hidden"><button onclick="document.getElementById('txtFileUp').click()" class="save">选择文件</button></div><div class="pop-btns"><button class="cancel" id="closeBatch">取消</button><button class="save" id="saveBatch">确认入库</button></div></div></div>
+
+<div class="pop-mask" id="batchCardJsonMask"><div class="pop-box"><h3>📁 批量导入字卡 (JSON)</h3><div class="pop-item"><label>JSON数组格式：["字卡1","字卡2"]</label><textarea id="batchJsonText" rows="4" placeholder='["温柔","晚风","星辰"]'></textarea></div><div class="pop-item"><label>📂 选择JSON文件</label><input type="file" id="jsonFileUp" accept=".json" class="file-hidden"><button onclick="document.getElementById('jsonFileUp').click()" class="save">选择文件</button></div><div class="pop-btns"><button class="cancel" id="closeBatchJson">取消</button><button class="save" id="saveBatchJson">确认入库</button></div></div></div>
+
+<!-- 多选删除字卡弹窗（增加搜索框，字卡文本左，勾选框右） -->
+<div class="pop-mask" id="batchDelCardMask">
+    <div class="pop-box">
+        <h3>🗑️ 多选删除字卡</h3>
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <span id="currentGroupName" style="font-weight:bold;"></span>
+            <div>
+                <button id="selectAllCards" class="save" style="padding: 4px 12px;">全选</button>
+                <button id="deselectAllCards" class="cancel" style="padding: 4px 12px;">取消全选</button>
+            </div>
+        </div>
+        <input type="text" id="cardSearchInput" class="search-box" placeholder="🔍 搜索字卡...">
+        <div id="cardCheckList" class="pop-item" style="max-height: 300px; overflow-y: auto;"></div>
+        <div class="pop-btns">
+            <button class="cancel" id="closeBatchDelCard">取消</button>
+            <button class="danger" id="doBatchDelCard">删除选中</button>
+        </div>
+    </div>
+</div>
+
+<div class="pop-mask" id="batchUpEmoMask"><div class="pop-box"><h3>🖼️ 批量上传表情</h3><div class="pop-item"><label>选择图片(多选)</label><input type="file" id="emoFileUp" accept="image/*" multiple class="file-hidden"><button onclick="document.getElementById('emoFileUp').click()" class="save">选取图片</button></div><div class="pop-item"><label>预览</label><div class="emo-preview" id="emoPreviewBox"></div></div><div class="pop-btns"><button class="cancel" id="closeBatchUpEmo">取消</button><button class="save" id="saveBatchEmo">确认入库</button></div></div></div>
+<div class="pop-mask" id="batchDelEmoMask"><div class="pop-box"><h3>🗑️ 多选删除表情</h3><div class="emo-preview" id="emoCheckList"></div><div class="pop-btns"><button class="cancel" id="closeBatchDelEmo">取消</button><button class="danger" id="doBatchDelEmo">删除选中</button></div></div></div>
+<div class="pop-mask" id="cardMask"><div class="pop-box"><h3>✨ 添加新内容</h3><div class="pop-item"><label>文字字卡</label><input id="inpCard" placeholder="如：清风拂面"></div><div class="pop-item"><label>Emoji表情</label><input id="inpEmoji" placeholder="如：🌸"></div><div class="pop-item"><label>拍一拍短句</label><input id="inpFace" placeholder="轻轻拍了拍你"></div><div class="pop-btns"><button class="cancel" id="closeCard">取消</button><button class="save" id="saveCard">添加入库</button></div></div></div>
+
+<!-- 资源库管理（增加搜索框，字卡列表文字左，删除按钮右） -->
+<div class="pop-mask" id="libMask">
+    <div class="pop-box">
+        <h3>📚 资源库管理</h3>
+        <div class="pop-item"><h4>📁 分组管理</h4><div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+            <button id="addGroupBtn" class="save">➕ 添加分组</button>
+            <select id="groupSelect" style="flex:1; padding:6px; border-radius:8px;"></select>
+            <button id="renameGroupBtn" class="cancel">✏️ 重命名</button>
+            <button id="deleteGroupBtn" class="danger">🗑️ 删除分组</button>
+        </div>
+        <div id="groupStats" style="font-size:12px; color:var(--text-soft); margin-bottom: 8px;"></div>
+        </div>
+        <div class="pop-item"><h4>📖 当前分组字卡</h4>
+            <input type="text" id="cardLibSearchInput" class="search-box" placeholder="🔍 搜索字卡...">
+            <div id="cardListBox"></div>
+        </div>
+        <div class="pop-item"><h4>✨ Emoji</h4><div id="emojiListBox"></div></div>
+        <div class="pop-item"><h4>👋 拍一拍</h4><div id="faceListBox"></div></div>
+        <div class="pop-item"><h4>🖼️ 图片表情</h4><div class="emo-preview" id="imgEmoListBox"></div></div>
+        <div class="pop-btns"><button class="cancel" id="closeLib">关闭</button></div>
+    </div>
+</div>
+
+<div class="pop-mask" id="setMask"><div class="pop-box"><h3>✏️ 修改梦角资料</h3><div class="pop-item"><label>昵称</label><input id="editName" placeholder="新名字"></div><div class="pop-item"><label>头像URL</label><input id="editAva" placeholder="网络图片地址"></div><div class="pop-item"><label>📱 本地上传</label><input type="file" id="upAvatarFile" accept="image/*" class="file-hidden"><button onclick="document.getElementById('upAvatarFile').click()" class="save">选择图片</button></div><div class="pop-btns"><button class="cancel" id="closeSet">取消</button><button class="save" id="saveSet">保存</button></div></div></div>
+<div class="pop-mask" id="newFriendMask"><div class="pop-box"><h3>🌙 新增梦角联系人</h3><div class="pop-item"><label>昵称</label><input id="newFrName" placeholder="如：星夜旅人"></div><div class="pop-item"><label>头像(选传)</label><input type="file" id="newFrImg" accept="image/*" class="file-hidden"><button onclick="document.getElementById('newFrImg').click()" class="save">上传图片</button><div id="newAvatarPreview" style="margin-top:6px;width:48px;height:48px;border-radius:50%;background:#ddd;background-size:cover;"></div></div><div class="pop-btns"><button class="cancel" id="closeNewFr">取消</button><button class="save" id="saveNewFr">添加并启用</button></div></div></div>
+
+<input type="file" id="fileImport" accept=".json" class="file-hidden">
+<input type="file" id="bgFileUp" accept="image/*" class="file-hidden">
+<style id="customStyle"></style>
+
+<script>
+// ========== 全局数据 ==========
+let friendData = {};
+let currentId = "";
+let autoStatus = false, autoTimer = null;           // 自动回复（用户发送后回复）未使用
+let activeSendStatus = false, activeTimer = null;   // 主动发消息
+let activeIntervalMin = 2;                          // 主动间隔（分钟）
+let replyDelayMax = 2;                              // 回复最大延迟（秒）
+let bgList = ["#f0f7f4", "#fafefc", "#eef5f2", "#fffef5"];
+let bgIndex = 0, darkMode = false;
+let tempUpAvatar = "", newFriendAvatarBase64 = "";
+let lastShowDate = "";
+
+const wrap = document.getElementById("chatWrap");
+const input = document.getElementById("msgInput");
+const sendBtn = document.getElementById("sendBtn");
+const titleDom = document.getElementById("chatTitle");
+const sideBar = document.getElementById("sideBar");
+const openSideBtn = document.getElementById("openSideBtn");
+const sideMask = document.getElementById("sideMask");
+const topAvaDiv = document.getElementById("setAvatarBtn");
+
+// 辅助函数：获取当前梦角的 groups 和 activeGroupId
+function getCurrentGroups() {
+    let cur = friendData[currentId];
+    if(!cur.content.groups) {
+        let oldCards = cur.content.card || [];
+        cur.content.groups = [{ id: "default", name: "默认分组", cards: oldCards }];
+        cur.content.activeGroupId = "default";
+        delete cur.content.card;
+        saveDataToLocal();
+    }
+    return cur.content.groups;
+}
+function getCurrentGroup() {
+    let groups = getCurrentGroups();
+    let activeId = friendData[currentId].content.activeGroupId;
+    let group = groups.find(g => g.id === activeId);
+    if(!group) {
+        group = groups[0];
+        friendData[currentId].content.activeGroupId = group.id;
+        saveDataToLocal();
+    }
+    return group;
+}
+function setCurrentGroup(groupId) {
+    let groups = getCurrentGroups();
+    if(groups.some(g => g.id === groupId)) {
+        friendData[currentId].content.activeGroupId = groupId;
+        saveDataToLocal();
+    }
+}
+// 添加字卡时去重
+function addCardsToCurrentGroup(newCards) {
+    let group = getCurrentGroup();
+    let existing = new Set(group.cards.map(c => c.trim()));
+    let added = [];
+    for(let card of newCards) {
+        let trimmed = card.trim();
+        if(trimmed && !existing.has(trimmed)) {
+            group.cards.push(trimmed);
+            added.push(trimmed);
+            existing.add(trimmed);
+        }
+    }
+    if(added.length) saveDataToLocal();
+    return added;
+}
+
+// 存储与加载
+function saveDataToLocal() {
+    localStorage.setItem("dreamChatData_v2", JSON.stringify(friendData));
+    localStorage.setItem("dreamPrefs", JSON.stringify({ 
+        autoSec: 6, replyDelayMax, darkMode, bgIndex, autoStatus, 
+        activeSendStatus, activeIntervalMin 
+    }));
+}
+function loadPrefs() {
+    const prefs = localStorage.getItem("dreamPrefs");
+    if(prefs) {
+        try{
+            let p = JSON.parse(prefs);
+            replyDelayMax = p.replyDelayMax || 2;
+            darkMode = p.darkMode || false; bgIndex = p.bgIndex || 0;
+            activeSendStatus = p.activeSendStatus || false;
+            activeIntervalMin = p.activeIntervalMin || 2;
+            if(darkMode) document.body.classList.add("dark");
+            autoStatus = false;
+        }catch(e){}
+    }
+}
+function initDefaultData() {
+    return {
+        m1: { 
+            name: "专属梦角", avatar: "", chatLog: [], 
+            content: { 
+                groups: [{ id: "default", name: "默认分组", cards: ["偏爱","顺遂","平安","相逢","安暖","月色温柔"] }],
+                activeGroupId: "default",
+                emoji: ["✨","💌","🍀","💫","🌙"], 
+                face: ["轻轻拍了拍你","戳了戳你的肩膀","朝你弯了弯眼睛"], 
+                imageEmoji: [] 
+            } 
+        },
+        m2: { 
+            name: "第二梦角", avatar: "", chatLog: [], 
+            content: { 
+                groups: [{ id: "default", name: "默认分组", cards: ["暖阳","晚风","知意","温柔","浅念","星河"] }],
+                activeGroupId: "default",
+                emoji: ["🌿","🍃","💖","☁️","🌸"], 
+                face: ["对你眨了眨眼","悄悄挥了挥手","递给你一朵花"], 
+                imageEmoji: [] 
+            } 
+        }
+    };
+}
+function loadData() {
+    const stored = localStorage.getItem("dreamChatData_v2");
+    if(stored) {
+        try{
+            friendData = JSON.parse(stored);
+            for(let id in friendData) {
+                let cur = friendData[id];
+                if(!cur.content.groups) {
+                    let oldCards = cur.content.card || [];
+                    cur.content.groups = [{ id: "default", name: "默认分组", cards: oldCards }];
+                    cur.content.activeGroupId = "default";
+                    delete cur.content.card;
+                }
+            }
+        }catch(e){ friendData = initDefaultData(); }
+    } else {
+        friendData = initDefaultData();
+    }
+    if(Object.keys(friendData).length === 0) friendData = initDefaultData();
+    if(!currentId || !friendData[currentId]) currentId = Object.keys(friendData)[0];
+    loadPrefs();
+}
+function escapeHtml(str){ return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+function formatDateStr(d){
+    const now=new Date(); const tar=new Date(d);
+    if(now.toDateString()===tar.toDateString()) return "今天";
+    const yes=new Date(); yes.setDate(now.getDate()-1);
+    if(yes.toDateString()===tar.toDateString()) return "昨天";
+    return `${tar.getMonth()+1}月${tar.getDate()}日`;
+}
+function formatTimeHM(d){ return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`; }
+function updateTopInfo() {
+    let cur = friendData[currentId];
+    if(cur){
+        titleDom.innerText = cur.name;
+        if(cur.avatar) topAvaDiv.style.backgroundImage = `url(${cur.avatar})`;
+        else topAvaDiv.style.backgroundImage = "";
+    }
+}
+function closeSide(){ sideBar.classList.remove("open"); sideMask.classList.remove("active"); }
+function renderFriendList() {
+    const container = sideBar;
+    const oldItems = container.querySelectorAll(".list-item");
+    oldItems.forEach(el => el.remove());
+    for(let [id, data] of Object.entries(friendData)) {
+        const div = document.createElement("div");
+        div.className = "list-item" + (currentId === id ? " active" : "");
+        div.setAttribute("data-id", id);
+        const avaStyle = data.avatar ? `background-image:url(${data.avatar});background-size:cover;` : "";
+        div.innerHTML = `<div class="list-ava" style="${avaStyle}"></div><div class="list-info"><div class="list-name">${escapeHtml(data.name)}</div><div class="list-desc">✨ 字卡相伴</div></div><button class="delete-friend" data-id="${id}">✕</button>`;
+        div.addEventListener("click", (e) => { if(e.target.classList && e.target.classList.contains('delete-friend')) return; e.stopPropagation(); switchFriend(id); });
+        const delBtn = div.querySelector('.delete-friend');
+        delBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteFriend(id); });
+        container.insertBefore(div, container.querySelector(".list-add"));
+    }
+    updateTopInfo();
+}
+function deleteFriend(id) {
+    if(confirm(`确定要删除联系人“${friendData[id].name}”吗？`)) {
+        delete friendData[id];
+        if(Object.keys(friendData).length === 0) {
+            friendData = initDefaultData();
+        }
+        if(currentId === id) {
+            currentId = Object.keys(friendData)[0];
+        }
+        saveDataToLocal();
+        renderFriendList();
+        renderChatHistory();
+        updateTopInfo();
+    }
+}
+function addMsg(isLeft, content, needSave=true, dateObj=null){
+    const d = dateObj || new Date();
+    const logItem = { side: isLeft ? 0 : 1, content: content, time: d.toISOString(), type: 'normal' };
+    if(needSave) friendData[currentId].chatLog.push(logItem);
+    const fullKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if(fullKey !== lastShowDate){
+        lastShowDate = fullKey;
+        let bar = document.createElement("div"); bar.className = "chat-date-bar";
+        bar.innerHTML = `<span>${formatDateStr(d)}</span>`;
+        wrap.appendChild(bar);
+    }
+    const msgDiv = document.createElement("div"); msgDiv.className = `msg ${isLeft ? 'msg-left' : 'msg-right'}`;
+    const avatarUrl = friendData[currentId].avatar ? `style="background-image:url(${friendData[currentId].avatar});background-size:cover;"` : "";
+    msgDiv.innerHTML = `<div class="msg-box">${isLeft ? `<div class="msg-ava" ${avatarUrl}></div>` : ''}<div class="bubble">${content}</div>${!isLeft ? `<div class="msg-ava" style="background:#b9cfc5;"></div>` : ''}</div><div class="msg-time">${formatTimeHM(d)}</div>`;
+    wrap.appendChild(msgDiv);
+    wrap.scrollTop = wrap.scrollHeight;
+    if(needSave) saveDataToLocal();
+}
+function addPatMsg(content, dateObj=null){
+    const d = dateObj || new Date();
+    friendData[currentId].chatLog.push({ type:'pat', content: content, time:d.toISOString() });
+    const fullKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+    if(fullKey !== lastShowDate){
+        lastShowDate = fullKey;
+        let bar = document.createElement("div"); bar.className = "chat-date-bar";
+        bar.innerHTML = `<span>${formatDateStr(d)}</span>`;
+        wrap.appendChild(bar);
+    }
+    let patDiv = document.createElement("div"); patDiv.className = "chat-pat";
+    patDiv.innerText = content; wrap.appendChild(patDiv); wrap.scrollTop = wrap.scrollHeight;
+    saveDataToLocal();
+}
+function getRandomReply(){
+    let group = getCurrentGroup();
+    let cards = group.cards;
+    let cont = friendData[currentId].content;
+    let opts = [];
+    if(cards.length) opts.push(...cards.map(t=> ({type:'card',val:t})));
+    if(cont.emoji.length) opts.push(...cont.emoji.map(t=> ({type:'emoji',val:t})));
+    if(cont.face.length) opts.push(...cont.face.map(t=> ({type:'face',val:t})));
+    if(cont.imageEmoji.length) opts.push(...cont.imageEmoji.map(t=> ({type:'image',val:t})));
+    if(!opts.length) return "✨ 暂无字卡，快去添加吧";
+    let pick = opts[Math.floor(Math.random()*opts.length)];
+    if(pick.type === 'image') return `<img src="${pick.val}" alt="表情">`;
+    if(pick.type === 'face') { addPatMsg(pick.val); return null; }
+    return pick.val;
+}
+function renderChatHistory() {
+    wrap.innerHTML = "";
+    lastShowDate = "";
+    const logs = friendData[currentId].chatLog || [];
+    logs.forEach(item => {
+        const d = new Date(item.time);
+        const fullDateKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        if(fullDateKey !== lastShowDate){
+            lastShowDate = fullDateKey;
+            let bar = document.createElement("div"); bar.className = "chat-date-bar";
+            bar.innerHTML = `<span>${formatDateStr(d)}</span>`;
+            wrap.appendChild(bar);
+        }
+        if(item.type === 'pat'){
+            let patDiv = document.createElement("div"); patDiv.className = "chat-pat";
+            patDiv.innerText = item.content; wrap.appendChild(patDiv);
+        } else {
+            let isLeft = (item.side === 0);
+            const bubbleHtml = `<div class="msg ${isLeft ? 'msg-left' : 'msg-right'}">
+                <div class="msg-box">${isLeft ? `<div class="msg-ava" style="${friendData[currentId].avatar ? `background-image:url(${friendData[currentId].avatar});background-size:cover;` : ''}"></div>` : ''}
+                <div class="bubble">${item.content}</div>${!isLeft ? `<div class="msg-ava" style="background:#b9cfc5;"></div>` : ''}
+                </div><div class="msg-time">${formatTimeHM(d)}</div></div>`;
+            wrap.insertAdjacentHTML('beforeend', bubbleHtml);
+        }
+    });
+    wrap.scrollTop = wrap.scrollHeight;
+}
+function switchFriend(id) {
+    if(autoTimer && autoStatus) { clearInterval(autoTimer); autoTimer = null; if(autoStatus) startAutoTimer(); }
+    if(activeTimer && activeSendStatus) { clearInterval(activeTimer); activeTimer = null; if(activeSendStatus) startActiveTimer(); }
+    currentId = id;
+    renderFriendList();
+    renderChatHistory();
+    updateTopInfo();
+    closeSide();
+}
+function startAutoTimer(){}
+function startActiveTimer(){
+    if(activeTimer) clearInterval(activeTimer);
+    if(activeSendStatus && activeIntervalMin >= 0.5){
+        let intervalMs = activeIntervalMin * 60 * 1000;
+        activeTimer = setInterval(() => {
+            let reply = getRandomReply();
+            if(reply !== null) addMsg(true, reply);
+            saveDataToLocal();
+        }, intervalMs);
+    }
+}
+function getRandomDelayMs() {
+    let maxSec = Math.max(1, replyDelayMax);
+    let randomSec = 1 + Math.random() * (maxSec - 1);
+    return randomSec * 1000;
+}
+function sendMsgHandle(){
+    let val = input.value.trim();
+    if(!val) return;
+    addMsg(false, val);
+    input.value = "";
+    let delayMs = getRandomDelayMs();
+    setTimeout(() => {
+        let reply = getRandomReply();
+        if(reply !== null) addMsg(true, reply);
+        saveDataToLocal();
+    }, delayMs);
+}
+
+// ========== 事件绑定 ==========
+sendBtn.onclick = sendMsgHandle;
+input.onkeydown = e => { if(e.key === "Enter") sendMsgHandle(); };
+openSideBtn.onclick = () => { sideBar.classList.add("open"); sideMask.classList.add("active"); };
+sideMask.onclick = closeSide;
+
+// 折叠菜单
+const collapseHeader = document.querySelector('#contentManageCollapse .collapsible-header');
+const collapseContent = document.querySelector('#contentManageCollapse .collapsible-content');
+if(collapseHeader) {
+    collapseHeader.addEventListener('click', () => {
+        collapseContent.classList.toggle('open');
+        const arrow = collapseHeader.querySelector('.arrow');
+        arrow.style.transform = collapseContent.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
+}
+
+// 关闭弹窗
+document.getElementById("closeMainMenu").onclick = () => document.getElementById("mainMenuMask").style.display = "none";
+document.getElementById("closeStyleSet").onclick = () => document.getElementById("styleSetMask").style.display = "none";
+document.getElementById("closeBatch").onclick = () => document.getElementById("batchCardMask").style.display = "none";
+document.getElementById("closeBatchJson").onclick = () => document.getElementById("batchCardJsonMask").style.display = "none";
+document.getElementById("closeBatchDelCard").onclick = () => document.getElementById("batchDelCardMask").style.display = "none";
+document.getElementById("closeBatchUpEmo").onclick = () => document.getElementById("batchUpEmoMask").style.display = "none";
+document.getElementById("closeBatchDelEmo").onclick = () => document.getElementById("batchDelEmoMask").style.display = "none";
+document.getElementById("closeCard").onclick = () => document.getElementById("cardMask").style.display = "none";
+document.getElementById("closeLib").onclick = () => document.getElementById("libMask").style.display = "none";
+document.getElementById("closeSet").onclick = () => document.getElementById("setMask").style.display = "none";
+document.getElementById("closeNewFr").onclick = () => document.getElementById("newFriendMask").style.display = "none";
+document.getElementById("openMainMenu").onclick = () => document.getElementById("mainMenuMask").style.display = "flex";
+document.getElementById("openStyleSet").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("styleSetMask").style.display = "flex"; };
+
+// 主动发消息
+const activeToggle = document.getElementById("activeSendToggle");
+const activeIntervalInput = document.getElementById("activeIntervalMin");
+activeToggle.onchange = () => {
+    activeSendStatus = activeToggle.checked;
+    if(activeSendStatus) startActiveTimer();
+    else if(activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+    saveDataToLocal();
+};
+activeIntervalInput.onchange = () => {
+    let val = parseFloat(activeIntervalInput.value);
+    if(!isNaN(val) && val >= 0.5) activeIntervalMin = val;
+    else activeIntervalMin = 2;
+    activeIntervalInput.value = activeIntervalMin;
+    if(activeSendStatus) { startActiveTimer(); }
+    saveDataToLocal();
+};
+const delaySlider = document.getElementById("replyDelaySlider");
+const delaySpan = document.getElementById("delayValue");
+if(delaySlider) {
+    delaySlider.value = replyDelayMax;
+    delaySpan.innerText = replyDelayMax + " 秒";
+    delaySlider.oninput = () => {
+        replyDelayMax = parseInt(delaySlider.value);
+        delaySpan.innerText = replyDelayMax + " 秒";
+        saveDataToLocal();
+    };
+}
+if(activeSendStatus) { activeToggle.checked = true; startActiveTimer(); }
+activeIntervalInput.value = activeIntervalMin;
+
+// 主题样式
+document.getElementById("styleDefault").onclick = () => document.body.className = "";
+document.getElementById("stylePink").onclick = () => document.body.className = "style-pink";
+document.getElementById("stylePurple").onclick = () => document.body.className = "style-purple";
+document.getElementById("styleNormal").onclick = () => { document.body.classList.remove("style-round","style-square"); };
+document.getElementById("styleRound").onclick = () => { document.body.classList.remove("style-square"); document.body.classList.add("style-round"); };
+document.getElementById("styleSquare").onclick = () => { document.body.classList.remove("style-round"); document.body.classList.add("style-square"); };
+document.getElementById("applyCustomCss").onclick = () => { document.getElementById("customStyle").innerHTML = document.getElementById("customCssCode").value; };
+document.getElementById("resetCustomCss").onclick = () => { document.getElementById("customStyle").innerHTML = ""; document.getElementById("customCssCode").value = ""; document.body.className = ""; };
+
+document.getElementById("changeBg").onclick = () => { bgIndex = (bgIndex+1)%bgList.length; wrap.style.background = bgList[bgIndex]; };
+document.getElementById("uploadBgImg").onclick = () => document.getElementById("bgFileUp").click();
+document.getElementById("bgFileUp").onchange = e => { let f=e.target.files[0]; if(f){ let rd=new FileReader(); rd.onload=ev=> wrap.style.background=`url(${ev.target.result}) center/cover`; rd.readAsDataURL(f); } };
+document.getElementById("toggleDark").onclick = () => { darkMode = !darkMode; document.body.classList.toggle("dark", darkMode); saveDataToLocal(); };
+document.getElementById("exportChat").onclick = () => { let log = friendData[currentId].chatLog; let blob = new Blob([JSON.stringify(log,null,2)], {type:"application/json"}); let a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${friendData[currentId].name}_聊天梦录.json`; a.click(); };
+document.getElementById("importChat").onclick = () => document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange = e => { let f=e.target.files[0]; if(f){ let rd=new FileReader(); rd.onload=ev=>{ try{ let arr=JSON.parse(ev.target.result); friendData[currentId].chatLog=arr; renderChatHistory(); saveDataToLocal(); }catch(e){ alert("文件格式错误"); } }; rd.readAsText(f); } };
+
+// 添加单条字卡（去重）
+document.getElementById("addNewCard").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("cardMask").style.display = "flex"; };
+document.getElementById("saveCard").onclick = () => {
+    let c = document.getElementById("inpCard").value.trim();
+    if(c) {
+        let added = addCardsToCurrentGroup([c]);
+        if(added.length) alert(`添加成功（去重后新增 ${added.length} 条）`);
+        else alert("该字卡已存在，未添加");
+        document.getElementById("inpCard").value = "";
+    }
+    let e = document.getElementById("inpEmoji").value.trim();
+    let f = document.getElementById("inpFace").value.trim();
+    let cont = friendData[currentId].content;
+    if(e && !cont.emoji.includes(e)) { cont.emoji.push(e); alert("Emoji已添加"); }
+    else if(e) alert("Emoji已存在");
+    if(f && !cont.face.includes(f)) { cont.face.push(f); alert("拍一拍已添加"); }
+    else if(f) alert("拍一拍已存在");
+    document.getElementById("inpEmoji").value = ""; document.getElementById("inpFace").value = "";
+    document.getElementById("cardMask").style.display = "none";
+    saveDataToLocal();
+};
+// 批量导入 TXT（去重）
+document.getElementById("batchCard").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("batchCardMask").style.display = "flex"; };
+document.getElementById("saveBatch").onclick = () => {
+    let str = document.getElementById("batchText").value;
+    if(str.trim()) {
+        let arr = str.split(/\r?\n/).filter(s=>s.trim());
+        let added = addCardsToCurrentGroup(arr);
+        alert(`导入完成：共 ${arr.length} 条，去重后新增 ${added.length} 条`);
+    }
+    document.getElementById("batchCardMask").style.display = "none";
+};
+document.getElementById("txtFileUp").onchange = e => { let f=e.target.files[0]; if(f){ let rd=new FileReader(); rd.onload=ev=> document.getElementById("batchText").value = ev.target.result; rd.readAsText(f); } };
+// JSON 导入（去重）
+document.getElementById("batchCardJson").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("batchCardJsonMask").style.display = "flex"; };
+document.getElementById("saveBatchJson").onclick = () => {
+    let raw = document.getElementById("batchJsonText").value.trim();
+    if(!raw) return;
+    try {
+        let arr = JSON.parse(raw);
+        if(Array.isArray(arr)) {
+            let strings = arr.filter(item => typeof item === 'string').map(s => s.trim()).filter(s => s);
+            if(strings.length) {
+                let added = addCardsToCurrentGroup(strings);
+                alert(`成功导入 ${strings.length} 条，去重后新增 ${added.length} 条`);
+            } else alert("JSON数组中无有效字符串");
+        } else alert("JSON格式应为字符串数组");
+    } catch(e) { alert("JSON解析失败，请检查格式"); }
+    document.getElementById("batchCardJsonMask").style.display = "none";
+};
+document.getElementById("jsonFileUp").onchange = e => {
+    let f = e.target.files[0];
+    if(f) {
+        let rd = new FileReader();
+        rd.onload = ev => { document.getElementById("batchJsonText").value = ev.target.result; };
+        rd.readAsText(f);
+    }
+};
+
+// 多选删除字卡（带搜索、文字左、勾选框右）
+let currentCards = []; // 存储原始卡片数组（用于搜索过滤）
+function renderCardCheckList(filterText = "") {
+    let group = getCurrentGroup();
+    currentCards = group.cards;
+    document.getElementById("currentGroupName").innerText = `当前分组：${group.name} (共${group.cards.length}条)`;
+    let div = document.getElementById("cardCheckList");
+    div.innerHTML = "";
+    let filtered = currentCards.filter(card => card.toLowerCase().includes(filterText.toLowerCase()));
+    filtered.forEach((item, idx) => {
+        // 注意：filtered 中的 idx 只是显示索引，实际原始索引需从 currentCards 中找到
+        let originalIdx = currentCards.indexOf(item);
+        let d = document.createElement("div");
+        d.className = "check-item";
+        d.innerHTML = `<span class="card-text">${escapeHtml(item)}</span><label class="card-action"><input type="checkbox" data-idx="${originalIdx}"></label>`;
+        div.appendChild(d);
+    });
+    if(filtered.length === 0) div.innerHTML = "<div style='text-align:center;color:gray;'>没有找到字卡</div>";
+}
+document.getElementById("batchDelCard").onclick = () => {
+    document.getElementById("mainMenuMask").style.display = "none";
+    renderCardCheckList("");
+    document.getElementById("batchDelCardMask").style.display = "flex";
+    // 绑定搜索输入事件
+    const searchInput = document.getElementById("cardSearchInput");
+    const handleSearch = () => renderCardCheckList(searchInput.value);
+    searchInput.removeEventListener("input", handleSearch);
+    searchInput.addEventListener("input", handleSearch);
+};
+document.getElementById("selectAllCards").onclick = () => {
+    document.querySelectorAll("#cardCheckList input[type='checkbox']").forEach(cb => cb.checked = true);
+};
+document.getElementById("deselectAllCards").onclick = () => {
+    document.querySelectorAll("#cardCheckList input[type='checkbox']").forEach(cb => cb.checked = false);
+};
+document.getElementById("doBatchDelCard").onclick = () => {
+    let chks = document.querySelectorAll("#cardCheckList input:checked");
+    if(!chks.length) return;
+    let idxs = Array.from(chks).map(cb => Number(cb.dataset.idx)).sort((a,b)=>b-a);
+    let group = getCurrentGroup();
+    idxs.forEach(i => group.cards.splice(i,1));
+    saveDataToLocal();
+    renderCardCheckList(document.getElementById("cardSearchInput").value);
+    alert(`已删除 ${idxs.length} 条字卡`);
+};
+
+// 批量上传表情
+let tempEmoFiles=[];
+document.getElementById("batchUpEmo").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("batchUpEmoMask").style.display = "flex"; document.getElementById("emoPreviewBox").innerHTML=""; };
+document.getElementById("emoFileUp").onchange = e => { tempEmoFiles = Array.from(e.target.files); let box=document.getElementById("emoPreviewBox"); box.innerHTML=""; tempEmoFiles.forEach(f=>{ let rd=new FileReader(); rd.onload=ev=>{ let img=document.createElement("img"); img.src=ev.target.result; box.appendChild(img); }; rd.readAsDataURL(f); }); };
+document.getElementById("saveBatchEmo").onclick = () => { if(!tempEmoFiles.length) return; tempEmoFiles.forEach(f=>{ let rd=new FileReader(); rd.onload=ev=>{ friendData[currentId].content.imageEmoji.push(ev.target.result); saveDataToLocal(); }; rd.readAsDataURL(f); }); alert(`入库${tempEmoFiles.length}张表情`); document.getElementById("batchUpEmoMask").style.display="none"; tempEmoFiles=[]; };
+function renderEmoCheckList(){ let cont=friendData[currentId].content; let wrapDiv=document.getElementById("emoCheckList"); wrapDiv.innerHTML=""; cont.imageEmoji.forEach((src,idx)=>{ let d=document.createElement("div"); d.className="emo-check-item"; d.innerHTML=`<input type="checkbox" data-idx="${idx}"><img src="${src}" style="width:48px">`; wrapDiv.appendChild(d); }); }
+document.getElementById("batchDelEmo").onclick = () => { document.getElementById("mainMenuMask").style.display = "none"; document.getElementById("batchDelEmoMask").style.display = "flex"; renderEmoCheckList(); };
+document.getElementById("doBatchDelEmo").onclick = () => { let chks = document.querySelectorAll("#emoCheckList input:checked"); if(!chks.length) return; let idxs = Array.from(chks).map(cb=>Number(cb.dataset.idx)).sort((a,b)=>b-a); let cont=friendData[currentId].content; idxs.forEach(i=>cont.imageEmoji.splice(i,1)); saveDataToLocal(); renderEmoCheckList(); alert("已删除表情"); };
+document.getElementById("closeBatchDelEmo").onclick = () => document.getElementById("batchDelEmoMask").style.display = "none";
+
+// 资源库管理（带搜索，文字左，删除按钮右）
+let currentGroupCards = [];
+function renderLibUI(filterText = "") {
+    let cont = friendData[currentId].content;
+    let groups = cont.groups;
+    let activeGroupId = cont.activeGroupId;
+    let groupSelect = document.getElementById("groupSelect");
+    groupSelect.innerHTML = "";
+    groups.forEach(g => {
+        let opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.name + (g.id === activeGroupId ? " (当前)" : "");
+        if(g.id === activeGroupId) opt.selected = true;
+        groupSelect.appendChild(opt);
+    });
+    document.getElementById("groupStats").innerText = `共 ${groups.length} 个分组 | 当前分组字数：${groups.find(g=>g.id===activeGroupId)?.cards.length || 0} 条`;
+    let currentGroup = groups.find(g => g.id === activeGroupId);
+    currentGroupCards = currentGroup ? currentGroup.cards : [];
+    let filtered = currentGroupCards.filter(card => card.toLowerCase().includes(filterText.toLowerCase()));
+    let cardHtml = "";
+    filtered.forEach((card, idx) => {
+        let originalIdx = currentGroupCards.indexOf(card);
+        cardHtml += `<div class="check-item"><span class="card-text">${escapeHtml(card)}</span><button class="danger card-action" style="padding:2px 8px;" onclick="delCardFromGroup('${activeGroupId}',${originalIdx})">删</button></div>`;
+    });
+    document.getElementById("cardListBox").innerHTML = cardHtml || "<div style='color:gray;text-align:center;'>暂无字卡</div>";
+    document.getElementById("emojiListBox").innerHTML = cont.emoji.map((e,i)=>`<div class="check-item"><span class="card-text">${escapeHtml(e)}</span><button class="danger card-action" onclick="delEmoji(${i})">删</button></div>`).join('');
+    document.getElementById("faceListBox").innerHTML = cont.face.map((f,i)=>`<div class="check-item"><span class="card-text">${escapeHtml(f)}</span><button class="danger card-action" onclick="delFace(${i})">删</button></div>`).join('');
+    let imgBox = document.getElementById("imgEmoListBox");
+    imgBox.innerHTML = "";
+    cont.imageEmoji.forEach((src,i)=>{
+        let img = document.createElement("img");
+        img.src = src; img.style.width = "48px"; img.style.cursor = "pointer";
+        img.onclick = () => { if(confirm("删除此图？")){ cont.imageEmoji.splice(i,1); saveDataToLocal(); renderLibUI(); } };
+        imgBox.appendChild(img);
+    });
+}
+window.delCardFromGroup = (groupId, idx) => {
+    let group = friendData[currentId].content.groups.find(g => g.id === groupId);
+    if(group) { group.cards.splice(idx,1); saveDataToLocal(); renderLibUI(document.getElementById("cardLibSearchInput").value); }
+};
+window.delEmoji = (idx) => { friendData[currentId].content.emoji.splice(idx,1); saveDataToLocal(); renderLibUI(document.getElementById("cardLibSearchInput").value); };
+window.delFace = (idx) => { friendData[currentId].content.face.splice(idx,1); saveDataToLocal(); renderLibUI(document.getElementById("cardLibSearchInput").value); };
+document.getElementById("groupSelect").onchange = () => {
+    let newId = document.getElementById("groupSelect").value;
+    setCurrentGroup(newId);
+    renderLibUI(document.getElementById("cardLibSearchInput").value);
+};
+document.getElementById("addGroupBtn").onclick = () => {
+    let name = prompt("请输入分组名称", "新分组");
+    if(name && name.trim()) {
+        let groups = getCurrentGroups();
+        let newId = "g_" + Date.now();
+        groups.push({ id: newId, name: name.trim(), cards: [] });
+        saveDataToLocal();
+        renderLibUI(document.getElementById("cardLibSearchInput").value);
+    }
+};
+document.getElementById("renameGroupBtn").onclick = () => {
+    let groups = getCurrentGroups();
+    let activeId = friendData[currentId].content.activeGroupId;
+    let group = groups.find(g => g.id === activeId);
+    if(!group) return;
+    let newName = prompt("重命名分组", group.name);
+    if(newName && newName.trim()) {
+        group.name = newName.trim();
+        saveDataToLocal();
+        renderLibUI(document.getElementById("cardLibSearchInput").value);
+    }
+};
+document.getElementById("deleteGroupBtn").onclick = () => {
+    let groups = getCurrentGroups();
+    let activeId = friendData[currentId].content.activeGroupId;
+    if(activeId === "default") { alert("默认分组不能删除"); return; }
+    let group = groups.find(g => g.id === activeId);
+    if(!group) return;
+    if(confirm(`确定删除分组“${group.name}”吗？其中的字卡将移动到默认分组。`)) {
+        let defaultGroup = groups.find(g => g.id === "default");
+        if(defaultGroup) {
+            defaultGroup.cards.push(...group.cards);
+        }
+        let idx = groups.findIndex(g => g.id === activeId);
+        if(idx !== -1) groups.splice(idx,1);
+        setCurrentGroup("default");
+        saveDataToLocal();
+        renderLibUI(document.getElementById("cardLibSearchInput").value);
+    }
+};
+document.getElementById("openCardLib").onclick = () => {
+    document.getElementById("mainMenuMask").style.display = "none";
+    renderLibUI("");
+    document.getElementById("libMask").style.display = "flex";
+    const searchInput = document.getElementById("cardLibSearchInput");
+    const handleSearch = () => renderLibUI(searchInput.value);
+    searchInput.removeEventListener("input", handleSearch);
+    searchInput.addEventListener("input", handleSearch);
+};
+// 其他设置
+document.getElementById("openSet").onclick = () => { document.getElementById("setMask").style.display = "flex"; document.getElementById("editName").value = friendData[currentId].name; document.getElementById("editAva").value = friendData[currentId].avatar || ""; };
+document.getElementById("upAvatarFile").onchange = e => { let f=e.target.files[0]; if(f){ let rd=new FileReader(); rd.onload=ev=> tempUpAvatar=ev.target.result; rd.readAsDataURL(f); } };
+document.getElementById("saveSet").onclick = () => { let newName = document.getElementById("editName").value.trim(); if(newName) friendData[currentId].name = newName; let url = document.getElementById("editAva").value.trim(); if(url) friendData[currentId].avatar = url; if(tempUpAvatar) friendData[currentId].avatar = tempUpAvatar; saveDataToLocal(); renderFriendList(); updateTopInfo(); document.getElementById("setMask").style.display="none"; tempUpAvatar=""; };
+document.getElementById("setAvatarBtn").onclick = () => document.getElementById("openSet").click();
+document.getElementById("addFriend").onclick = () => { document.getElementById("newFriendMask").style.display = "flex"; document.getElementById("newFrName").value=""; newFriendAvatarBase64=""; document.getElementById("newAvatarPreview").style.backgroundImage=""; };
+document.getElementById("newFrImg").onchange = e => { let f=e.target.files[0]; if(f){ let rd=new FileReader(); rd.onload=ev=>{ newFriendAvatarBase64=ev.target.result; document.getElementById("newAvatarPreview").style.backgroundImage=`url(${newFriendAvatarBase64})`; document.getElementById("newAvatarPreview").style.backgroundSize="cover"; }; rd.readAsDataURL(f); } };
+document.getElementById("saveNewFr").onclick = () => { let name = document.getElementById("newFrName").value.trim(); if(!name){ alert("请输入昵称"); return; } let newId = "f_" + Date.now(); friendData[newId] = { name: name, avatar: newFriendAvatarBase64 || "", chatLog: [], content: { groups: [{ id: "default", name: "默认分组", cards: ["初遇","温柔","陪伴"] }], activeGroupId: "default", emoji: ["🌟","💭"], face: ["朝你笑了笑"], imageEmoji: [] } }; saveDataToLocal(); renderFriendList(); switchFriend(newId); document.getElementById("newFriendMask").style.display="none"; newFriendAvatarBase64=""; };
+
+loadData();
+renderFriendList();
+renderChatHistory();
+if(activeSendStatus) startActiveTimer();
+</script>
+</body>
+</html>
